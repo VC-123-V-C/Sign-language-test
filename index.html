@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一單元 狗狗身體不舒服</title>
+<style>
+  body {
+    font-family: "標楷體";
+    background-color: #FAF8F4;
+    text-align: center;
+    color: black;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+
+  .question {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .instruction {
+    font-size: 16px;
+    margin-bottom: 15px;
+  }
+
+  .word-box {
+    display: inline-block;
+    background-color: #E6E2DB;
+    padding: 10px 15px;
+    margin: 5px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 20px;
+  }
+
+  .small {
+    font-size: 14px;
+  }
+
+  .selected {
+    background-color: #EAD3C7;
+  }
+
+  .buttons {
+    margin-top: 20px;
+  }
+
+  button {
+    font-family: "標楷體";
+    background-color: #EAD3C7;
+    border: none;
+    padding: 10px 18px;
+    margin: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  #feedback {
+    font-size: 20px;
+    margin-top: 15px;
+    height: 28px;
+  }
+</style>
+</head>
+<body>
+
+<h1>第一單元 狗狗身體不舒服</h1>
+
+<div id="game">
+  <div id="question"></div>
+  <div id="instruction" class="instruction"></div>
+  <div id="choices"></div>
+  <div class="buttons">
+    <button id="prevBtn">上一題</button>
+    <button id="checkBtn">檢查答案</button>
+    <button id="resetBtn">重置</button>
+    <button id="nextBtn">下一題</button>
+  </div>
+  <div id="feedback"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "我的小狗好像身體不對勁，",
+    words: ["我","狗","身體","不對","好像"]
+  },
+  {
+    text: "牠不想吃東西，也不想走動，",
+    words: ["牠","吃","不","（狗）走路","不"]
+  },
+  {
+    text: "牠可能是生病了。",
+    words: ["牠","生病","可能"]
+  },
+  {
+    text: "我最近頭痛、有點發燒，",
+    words: ["最近","我","頭","痛","發燒","一點點"]
+  },
+  {
+    text: "不想吃飯，也睡不著覺。",
+    words: ["吃飯","不","睡覺","不成"]
+  },
+  {
+    text: "我可能感冒了。",
+    words: ["我","感冒","可能"]
+  },
+  {
+    text: "爸爸帶我去看醫生，",
+    words: ["爸爸","帶","我","去","看醫生"]
+  },
+  {
+    text: "醫生說：",
+    words: ["醫生","告訴（我）"]
+  },
+  {
+    text: "按時吃藥，病就會好得快。",
+    words: ["服藥","按時","病","痊癒","快","可以"]
+  },
+  {
+    text: "我也要帶小狗去看醫生",
+    words: ["狗","我","帶去","看醫生","要","一樣"]
+  },
+  {
+    text: "希望牠的病趕快好起來。",
+    words: ["希望","牠","病","痊癒","快"]
+  }
+];
+
+let currentIndex = 0;
+let selected = [];
+
+const questionDiv = document.getElementById("question");
+const instructionDiv = document.getElementById("instruction");
+const choicesDiv = document.getElementById("choices");
+const feedbackDiv = document.getElementById("feedback");
+
+function renderQuestion() {
+  selected = [];
+  feedbackDiv.textContent = "";
+  const q = questions[currentIndex];
+  questionDiv.innerHTML = `<div class="question">${q.text}</div>`;
+  instructionDiv.innerHTML = `請用正確的手語文法，排序以下詞彙。`;
+
+  // 打亂顯示順序
+  const shuffled = [...q.words].sort(() => Math.random() - 0.5);
+  choicesDiv.innerHTML = "";
+
+  shuffled.forEach((word, index) => {
+    const div = document.createElement("div");
+    div.className = "word-box";
+
+    // 特殊字型處理（小字）
+    if (word.includes("（狗）")) {
+      div.innerHTML = `<span class='small'>（狗）</span>走路`;
+    } else if (word.includes("告訴（我）")) {
+      div.innerHTML = `告訴<span class='small'>（我）</span>`;
+    } else {
+      div.textContent = word;
+    }
+
+    div.onclick = () => {
+      if (!selected.includes(word)) {
+        selected.push(word);
+        div.classList.add("selected");
+      }
+    };
+    choicesDiv.appendChild(div);
+  });
+}
+
+document.getElementById("checkBtn").onclick = () => {
+  const correct = questions[currentIndex].words.join("");
+  const answer = selected.join("");
+  if (answer === correct) {
+    feedbackDiv.textContent = "✅ 答對了！";
+  } else {
+    feedbackDiv.textContent = "❌ 答錯了！請重試。";
+    renderQuestion();
+  }
+};
+
+document.getElementById("resetBtn").onclick = renderQuestion;
+
+document.getElementById("nextBtn").onclick = () => {
+  if (currentIndex < questions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  }
+};
+
+document.getElementById("prevBtn").onclick = () => {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+};
+
+renderQuestion();
+</script>
+
+</body>
+</html>
