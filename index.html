@@ -1,211 +1,217 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>第一單元 狗狗身體不舒服</title>
 <style>
   body {
-    font-family: "標楷體";
     background-color: #FAF8F4;
+    font-family: "標楷體", "DFKai-SB", serif;
+    color: #000;
     text-align: center;
-    color: black;
     margin: 0;
     padding: 20px;
   }
 
-  h1 {
-    font-size: 28px;
-    margin-bottom: 20px;
-  }
+  h1 { font-size: 28px; margin: 10px 0 18px; }
 
-  .question {
-    font-size: 22px;
-    margin-bottom: 10px;
-  }
+  .question { font-size: 22px; margin: 8px 0; }
 
-  .instruction {
-    font-size: 16px;
-    margin-bottom: 15px;
-  }
+  .instruction { font-size: 16px; margin-bottom: 12px; }
+
+  #containers { display:flex; flex-direction:column; align-items:center; gap:10px; }
+
+  .box-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width: 96%; }
 
   .word-box {
-    display: inline-block;
-    background-color: #E6E2DB;
-    padding: 10px 15px;
-    margin: 5px;
+    background: #E6E2DB;
     border-radius: 8px;
+    padding: 10px 14px;
+    margin: 4px;
     cursor: pointer;
     user-select: none;
-    font-size: 20px;
+    font-size: 18px;
+    display: inline-block;
   }
 
-  .small {
-    font-size: 14px;
-  }
+  /* 讓括號內字體較小 */
+  .small { font-size: 14px; vertical-align: middle; }
 
-  .selected {
-    background-color: #EAD3C7;
-  }
-
-  .buttons {
-    margin-top: 20px;
-  }
-
-  button {
-    font-family: "標楷體";
-    background-color: #EAD3C7;
+  /* 按鈕區（下一題底色也用 #EAD3C7） */
+  .controls { margin-top: 12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .controls button {
+    background: #EAD3C7;
     border: none;
-    padding: 10px 18px;
-    margin: 5px;
     border-radius: 6px;
-    cursor: pointer;
+    padding: 8px 14px;
     font-size: 16px;
+    cursor: pointer;
+    font-family: "標楷體", serif;
   }
+  .controls button:active { transform: scale(0.98); }
 
-  #feedback {
-    font-size: 20px;
-    margin-top: 15px;
-    height: 28px;
+  #feedback { font-size: 18px; height: 26px; margin-top:8px; }
+
+  /* 手機響應式微調 */
+  @media (max-width:420px) {
+    .word-box { font-size: 16px; padding: 8px 12px; }
+    .small { font-size: 12px; }
+    h1 { font-size: 22px; }
+    .question { font-size: 18px; }
   }
 </style>
 </head>
 <body>
+  <h1>第一單元 狗狗身體不舒服</h1>
 
-<h1>第一單元 狗狗身體不舒服</h1>
+  <div id="game">
+    <div id="question" class="question"></div>
+    <div class="instruction">請用正確的手語文法，排序以下詞彙。</div>
 
-<div id="game">
-  <div id="question"></div>
-  <div id="instruction" class="instruction"></div>
-  <div id="choices"></div>
-  <div class="buttons">
-    <button id="prevBtn">上一題</button>
-    <button id="checkBtn">檢查答案</button>
-    <button id="resetBtn">重置</button>
-    <button id="nextBtn">下一題</button>
+    <div id="containers">
+      <div id="choices" class="box-row" aria-label="題目選項"></div>
+      <div id="answer" class="box-row" aria-label="答案區" style="min-height:48px; border-radius:8px;"></div>
+    </div>
+
+    <div id="feedback" role="status" aria-live="polite"></div>
+
+    <div class="controls">
+      <button id="prevBtn">上一題</button>
+      <button id="checkBtn">檢查答案</button>
+      <button id="resetBtn">重置</button>
+      <button id="nextBtn">下一題</button>
+    </div>
   </div>
-  <div id="feedback"></div>
-</div>
 
 <script>
+/* 問題與正確順序（字串必須正確用於比對） */
 const questions = [
-  {
-    text: "我的小狗好像身體不對勁，",
-    words: ["我","狗","身體","不對","好像"]
-  },
-  {
-    text: "牠不想吃東西，也不想走動，",
-    words: ["牠","吃","不","（狗）走路","不"]
-  },
-  {
-    text: "牠可能是生病了。",
-    words: ["牠","生病","可能"]
-  },
-  {
-    text: "我最近頭痛、有點發燒，",
-    words: ["最近","我","頭","痛","發燒","一點點"]
-  },
-  {
-    text: "不想吃飯，也睡不著覺。",
-    words: ["吃飯","不","睡覺","不成"]
-  },
-  {
-    text: "我可能感冒了。",
-    words: ["我","感冒","可能"]
-  },
-  {
-    text: "爸爸帶我去看醫生，",
-    words: ["爸爸","帶","我","去","看醫生"]
-  },
-  {
-    text: "醫生說：",
-    words: ["醫生","告訴（我）"]
-  },
-  {
-    text: "按時吃藥，病就會好得快。",
-    words: ["服藥","按時","病","痊癒","快","可以"]
-  },
-  {
-    text: "我也要帶小狗去看醫生",
-    words: ["狗","我","帶去","看醫生","要","一樣"]
-  },
-  {
-    text: "希望牠的病趕快好起來。",
-    words: ["希望","牠","病","痊癒","快"]
-  }
+  { text: "我的小狗好像身體不對勁，", words: ["我","狗","身體","不對","好像"] },
+  // 第二題 words 使用完整 key "（狗）走路"，但顯示會把（狗）顯示為小字
+  { text: "牠不想吃東西，也不想走動，", words: ["牠","吃","不","（狗）走路","不"] },
+  { text: "牠可能是生病了。", words: ["牠","生病","可能"] },
+  { text: "我最近頭痛、有點發燒，", words: ["最近","我","頭","痛","發燒","一點點"] },
+  { text: "不想吃飯，也睡不著覺。", words: ["吃飯","不","睡覺","不成"] },
+  { text: "我可能感冒了。", words: ["我","感冒","可能"] },
+  { text: "爸爸帶我去看醫生，", words: ["爸爸","帶","我","去","看醫生"] },
+  // 第八題為 "告訴（我）"，顯示會把（我）變小
+  { text: "醫生說：", words: ["醫生","告訴（我）"] },
+  { text: "按時吃藥，病就會好得快。", words: ["服藥","按時","病","痊癒","快","可以"] },
+  { text: "我也要帶小狗去看醫生。", words: ["狗","我","帶去","看醫生","要","一樣"] },
+  { text: "希望牠的病趕快好起來。", words: ["希望","牠","病","痊癒","快"] }
 ];
 
-let currentIndex = 0;
-let selected = [];
+let idx = 0; // 目前題目索引
 
-const questionDiv = document.getElementById("question");
-const instructionDiv = document.getElementById("instruction");
-const choicesDiv = document.getElementById("choices");
-const feedbackDiv = document.getElementById("feedback");
+const qDiv = document.getElementById('question');
+const choicesDiv = document.getElementById('choices');
+const answerDiv = document.getElementById('answer');
+const feedback = document.getElementById('feedback');
 
-function renderQuestion() {
-  selected = [];
-  feedbackDiv.textContent = "";
-  const q = questions[currentIndex];
-  questionDiv.innerHTML = `<div class="question">${q.text}</div>`;
-  instructionDiv.innerHTML = `請用正確的手語文法，排序以下詞彙。`;
-
-  // 打亂顯示順序
-  const shuffled = [...q.words].sort(() => Math.random() - 0.5);
-  choicesDiv.innerHTML = "";
-
-  shuffled.forEach((word, index) => {
-    const div = document.createElement("div");
-    div.className = "word-box";
-
-    // 特殊字型處理（小字）
-    if (word.includes("（狗）")) {
-      div.innerHTML = `<span class='small'>（狗）</span>走路`;
-    } else if (word.includes("告訴（我）")) {
-      div.innerHTML = `告訴<span class='small'>（我）</span>`;
-    } else {
-      div.textContent = word;
-    }
-
-    div.onclick = () => {
-      if (!selected.includes(word)) {
-        selected.push(word);
-        div.classList.add("selected");
-      }
-    };
-    choicesDiv.appendChild(div);
-  });
+function shuffle(arr){
+  return arr.slice().sort(()=>Math.random()-0.5);
 }
 
-document.getElementById("checkBtn").onclick = () => {
-  const correct = questions[currentIndex].words.join("");
-  const answer = selected.join("");
-  if (answer === correct) {
-    feedbackDiv.textContent = "✅ 答對了！";
+/* 將 word 字串轉為可顯示的 innerHTML（括號內字變小） */
+function formatDisplay(word){
+  // 將全形括號內字變成小字；支援前面或中間有括號的情況
+  return word.replace(/（(.*?)）/g, (m, g1) => `<span class="small">（${g1}）</span>`);
+}
+
+/* render */
+function render(){
+  const q = questions[idx];
+  qDiv.textContent = q.text;
+  feedback.textContent = '';
+  // 清空
+  choicesDiv.innerHTML = '';
+  answerDiv.innerHTML = '';
+
+  // 隨機打亂顯示順序
+  const shuffled = shuffle(q.words);
+
+  // 為每個選項建立 DOM 元素（每個元素帶 dataset.key = 原始字串）
+  shuffled.forEach((word, i) => {
+    const el = document.createElement('div');
+    el.className = 'word-box';
+    el.dataset.key = word; // 用來檢查答案
+    el.setAttribute('tabindex', 0);
+
+    // 顯示內容（含小字處理）
+    el.innerHTML = formatDisplay(word);
+
+    // 點擊或觸控時切換到答案區 / 或回到選項區
+    el.addEventListener('click', () => toggleWord(el));
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); toggleWord(el); });
+
+    choicesDiv.appendChild(el);
+  });
+
+  // 更新上一/下一鍵狀態（可選）
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === questions.length - 1;
+}
+
+/* 切換單字位置 */
+function toggleWord(el){
+  // if currently in choicesDiv -> move to answerDiv (append)
+  // else move back to choicesDiv (append)
+  if (choicesDiv.contains(el)) {
+    answerDiv.appendChild(el);
   } else {
-    feedbackDiv.textContent = "❌ 答錯了！請重試。";
-    renderQuestion();
+    choicesDiv.appendChild(el);
   }
-};
+}
 
-document.getElementById("resetBtn").onclick = renderQuestion;
+/* 取得答案順序（由答案區 DOM 拿 dataset.key）*/
+function currentAnswerKeys(){
+  return Array.from(answerDiv.children).map(ch => ch.dataset.key);
+}
 
-document.getElementById("nextBtn").onclick = () => {
-  if (currentIndex < questions.length - 1) {
-    currentIndex++;
-    renderQuestion();
+/* 檢查答案 */
+function checkAnswer(){
+  const q = questions[idx];
+  const user = currentAnswerKeys();
+  if (user.length !== q.words.length) {
+    feedback.textContent = '⚠️ 請把所有詞放到答案區再檢查。';
+    return;
   }
-};
-
-document.getElementById("prevBtn").onclick = () => {
-  if (currentIndex > 0) {
-    currentIndex--;
-    renderQuestion();
+  // 比對順序（逐一比對）
+  const ok = q.words.every((w, i) => w === user[i]);
+  if (ok) {
+    feedback.textContent = '✅ 答對了！';
+    feedback.style.color = 'green';
+    // 不自動跳下一題（你之前沒指定），若要自動跳可以在這裡加 setTimeout(next, ...)
+  } else {
+    feedback.textContent = '❌ 答錯了！即將重置該題。';
+    feedback.style.color = 'red';
+    // 暫停一段時間讓學生看到錯誤訊息，然後重置
+    setTimeout(() => { render(); }, 800);
   }
-};
+}
 
-renderQuestion();
+/* 重置該題（把所有選項回到 choices 並打亂） */
+function resetQuestion(){
+  render();
+}
+
+/* 上一題 / 下一題 */
+function prevQuestion(){
+  if (idx > 0) { idx--; render(); }
+}
+function nextQuestion(){
+  if (idx < questions.length - 1) { idx++; render(); }
+}
+
+/* 綁定按鈕 */
+document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+document.getElementById('resetBtn').addEventListener('click', resetQuestion);
+document.getElementById('prevBtn').addEventListener('click', prevQuestion);
+document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+/* first render */
+render();
 </script>
-
 </body>
 </html>
